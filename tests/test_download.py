@@ -1,8 +1,10 @@
 import pytest
 import importlib
+import sys
 import ytdownload
 import time
 from pathlib import Path
+from tqdm import tqdm
 
 def test_download_has_entrypoint():
     assert callable(ytdownload.download)
@@ -18,8 +20,14 @@ EXPECTED_TITLE = "Ariana Grande - 7 rings (Official Video)"
 
 
 @pytest.mark.parametrize("url", [URL_FOR_TEST])
-def test_download_downloads(url):
+def test_download_downloads(url, capsys):
+    # start clean so we're asserting on a fresh download, not a stale file
+    for stale in DOWNLOADS.glob(f"{EXPECTED_TITLE}*"):
+        stale.unlink()
+
     ytdownload.download(url)
-    time.sleep(15)
+    with capsys.disabled():
+        for _ in tqdm(range(5), desc="waiting for download", file=sys.stderr): # this allows pytest to use the countdown bar
+            time.sleep(0.9)
     matches = list(DOWNLOADS.glob(f"{EXPECTED_TITLE}*"))
     assert matches,f"no file named {EXPECTED_TITLE!r} in {DOWNLOADS}"
