@@ -1168,7 +1168,7 @@ wheels = [
 [[package]]
 name = "youtube-download"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "argparse" },
     { name = "ipykernel" },

@@ -1,22 +1,17 @@
 # TODO: mvp is a command line tool that takes a youtube url that downloads from a url input
 #       then look at adding arguments
+import argparse
 import os
 
 from static_ffmpeg import add_paths
 from yt_dlp import YoutubeDL
 
-# Ensure ffmpeg/ffprobe are available. Uses a system install if one is already
-# on PATH; otherwise downloads the static-ffmpeg binaries on first run and adds
-# them to PATH for this process.
-add_paths(weak=True)
+
+add_paths(weak=True) # paths for ffmpeg
 
 
 def _node_runtime_dir() -> str:
-    """Directory holding the `node` binary bundled by nodejs-wheel-binaries.
 
-    yt-dlp needs a JavaScript runtime to solve YouTube's signature challenges.
-    Shipping node as a wheel means `uv sync` is all another machine needs.
-    """
     import nodejs_wheel.executable as _exe
 
     root = os.path.dirname(_exe.__file__)
@@ -24,6 +19,7 @@ def _node_runtime_dir() -> str:
 
 
 def download(url: str):
+
     opts = {
         "format": "bestvideo[height<=1080]+bestaudio/best",
         "merge_output_format": "mp4",
@@ -41,5 +37,14 @@ def download(url: str):
         ydl.download([url])
 
 
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(
+        prog="ytdown", description="Download a YouTube video as mp4."
+    )
+    parser.add_argument("url", help="URL of the YouTube video to download")
+    args = parser.parse_args(argv)
+    download(args.url)
+
+
 if __name__ == "__main__":
-    download()
+    main()
