@@ -2,12 +2,15 @@
 #       then look at adding arguments
 import argparse
 import os
+from pathlib import Path
 
 from static_ffmpeg import add_paths
 from yt_dlp import YoutubeDL
 
 
 add_paths(weak=True) # paths for ffmpeg
+
+DEFAULT_DOWNLOAD_DIR = Path.home() / "Downloads"
 
 
 def _node_runtime_dir() -> str:
@@ -18,17 +21,22 @@ def _node_runtime_dir() -> str:
     return root if os.name == "nt" else os.path.join(root, "bin")
 
 
-def download(url: str):
+def _build_opts(directory: str | os.PathLike[str] | None = None) -> dict:
 
-    opts = {
+    target = Path(directory).expanduser() if directory else DEFAULT_DOWNLOAD_DIR
+
+    return {
         "format": "bestvideo[height<=1080]+bestaudio/best",
         "merge_output_format": "mp4",
-        "outtmpl": "downloads/%(title)s.%(ext)s",
+        "outtmpl": str(target / "%(title)s.%(ext)s"),
         "noplaylist": True,
         "js_runtimes": {"node": {"path": _node_runtime_dir()}},
     }
 
-    with YoutubeDL(opts) as ydl:
+
+def download(url: str, directory: str | os.PathLike[str] | None = None):
+
+    with YoutubeDL(_build_opts(directory)) as ydl:
         # metadata only, no download
         info = ydl.extract_info(url, download=False)
         print(info["title"], info["duration"])
@@ -42,8 +50,14 @@ def main(argv: list[str] | None = None) -> None:
         prog="ytdown", description="Download a YouTube video as mp4."
     )
     parser.add_argument("url", help="URL of the YouTube video to download")
+    parser.add_argument(
+        "-d",
+        "--directory",
+        help=f"directory to save the video into (default: {DEFAULT_DOWNLOAD_DIR})",
+    )
+
     args = parser.parse_args(argv)
-    download(args.url)
+    download(args.url, args.directory)
 
 
 if __name__ == "__main__":
