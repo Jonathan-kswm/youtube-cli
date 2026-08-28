@@ -17,9 +17,9 @@ dev = [
 ]
 
 [project.scripts]
-ytdown = ""
+ytdown = "" # TODO: Work out what I am going to put here
 
-tool.ruff]
+[tool.ruff]
 lint.select = [
     "E",
     "W",
@@ -35,6 +35,3 @@ lint.select = [
 lint.ignore = ["E501"] # be sensible with it
 
 lint.fixable = ["ALL"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
