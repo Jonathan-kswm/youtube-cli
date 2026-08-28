@@ -67,3 +67,4 @@ def test_ytdown_cli_downloads(url):
             created.unlink()
 
 
+DOWNLOAD_PATH = ""
