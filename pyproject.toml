@@ -16,5 +16,25 @@ dev = [
     "pytest>=8.3.0",
 ]
 
+[project.scripts]
+ytdown = ""
+
+tool.ruff]
+lint.select = [
+    "E",
+    "W",
+    "F",
+    "B",
+    "I",
+    "C90",
+    "SIM",
+    "UP",
+    "N",
+
+]
+lint.ignore = ["E501"] # be sensible with it
+
+lint.fixable = ["ALL"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
